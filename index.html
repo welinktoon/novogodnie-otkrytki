@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Новогодние открытки — редактор A4</title>
+  <style>
+    :root{font-family:Georgia,'Times New Roman',serif;color:#3b2619;background:#e8d2b2;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 8% 12%,#f8e9d1 0,transparent 30%),radial-gradient(circle at 88% 90%,#d1af82 0,transparent 35%),repeating-linear-gradient(35deg,#00000004 0 2px,transparent 2px 6px),#e8d2b2}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #aa6b2b;outline-offset:2px}
+    .app{max-width:1600px;margin:auto;padding:22px 28px 32px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px;padding:0 2px 18px;border-bottom:1px solid #8a674452}
+    h1{font-size:clamp(28px,3vw,44px);font-weight:500;font-style:italic;letter-spacing:-.03em;margin:0;line-height:1.05}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.download{border:1px solid #79502b;border-radius:9px;padding:12px 17px;background:#794518;color:#fffaf0;box-shadow:0 2px 5px #5a35183b;font-size:15px;white-space:nowrap}.download.light{background:#f8edda;color:#4b2d17;border-color:#ae885d}.download:hover{filter:brightness(1.09)}
+    main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+    aside{background:#fff7e9d9;border:1px solid #b99870;border-radius:16px;box-shadow:0 8px 26px #6a452726;padding:26px;position:sticky;top:18px}
+    h2{margin:0 0 24px;font-size:25px;font-weight:600}.group{margin:0 0 25px}.group label,.group legend{display:block;font-weight:600;font-size:16px;margin-bottom:10px}.group small{display:block;font-family:Arial,sans-serif;font-size:12px;color:#806247;margin-top:8px;line-height:1.4}
+    textarea{width:100%;min-height:152px;resize:vertical;border:1px solid #b99972;background:#fffaf1;border-radius:9px;color:#3b2619;padding:12px;font-size:17px;line-height:1.35}textarea::placeholder{color:#aa9278}
+    select{width:100%;height:43px;padding:0 11px;border:1px solid #b99972;border-radius:8px;background:#fffaf1;color:#3b2619;font-size:16px}
+    .range-row{display:flex;align-items:center;gap:12px}.range-row input{width:100%;accent-color:#875526}.range-row output{min-width:40px;text-align:right;font-family:Arial,sans-serif;font-size:13px}
+    .aligns{display:flex;gap:7px}.aligns button{flex:1;height:40px;border:1px solid #c6a37c;background:#f8ecd9;border-radius:8px;color:#51331e;font-family:Arial,sans-serif;font-size:18px}.aligns button.active{background:#7f4e1f;color:#fff}
+    .status{border-top:1px solid #d6bea0;padding-top:18px;font:13px Arial,sans-serif;color:#654b32;display:flex;gap:9px;align-items:center}.status-dot{width:9px;height:9px;background:#64804b;border-radius:50%;flex:none}
+    .workspace{min-width:0;display:flex;justify-content:center;align-items:flex-start;background:#b9956540;border:1px solid #aa865c66;border-radius:15px;padding:18px;box-shadow:inset 0 1px 5px #5c37151c}
+    .sheet-wrap{width:min(100%,650px);position:relative;box-shadow:0 14px 35px #58391f45,0 0 0 1px #70491e40;background:#dbc19b;aspect-ratio:1190/1684;overflow:hidden}
+    .sheet-wrap:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 12% 20%,#f4dfb8a3,transparent 30%),radial-gradient(circle at 80% 75%,#c3996e61,transparent 35%),repeating-linear-gradient(13deg,#44280008 0 1px,transparent 1px 5px)}
+    canvas{display:block;width:100%;height:100%;position:relative;z-index:1}.hit{position:absolute;z-index:2;display:block;padding:0;border:0;background:transparent;outline:0}.hit.active{box-shadow:0 0 0 3px #ab681f,0 0 0 6px #fff3d4a8}.hit:hover:not(.active){box-shadow:0 0 0 2px #8f633f}.hit:focus-visible{box-shadow:0 0 0 4px #ab681f}
+    .hint{font:12px Arial,sans-serif;color:#6d5135;margin-top:12px;text-align:center}.right{min-width:0}
+    @media(max-width:900px){.app{padding:18px}header{align-items:flex-start;flex-direction:column}main{grid-template-columns:280px 1fr;gap:15px}aside{padding:18px}.workspace{padding:10px}}
+    @media(max-width:680px){main{grid-template-columns:1fr}aside{position:static}header{margin-bottom:14px}.actions{justify-content:flex-start}.download{font-size:13px;padding:10px}.workspace{padding:10px}.sheet-wrap{width:min(100%,550px)}.group{margin-bottom:18px}textarea{min-height:110px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Новогодние открытки</h1>
+    <div class="actions">
+      <button class="download" id="transparentDownload" type="button">↓ Скачать A4 PNG без фона</button>
+      <button class="download light" id="whiteDownload" type="button">↓ Скачать A4 PNG с белым фоном</button>
+    </div>
+  </header>
+  <main>
+    <aside aria-label="Настройки открытки">
+      <h2>Настройки открытки</h2>
+      <div class="group"><label for="cardText">Текст открытки</label><textarea id="cardText" placeholder="Напишите поздравление…" spellcheck="true"></textarea><small>Пробелы и переносы строк сохраняются. Нажмите на открытку справа, чтобы выбрать её.</small></div>
+      <div class="group"><label for="fontFamily">Шрифт</label><select id="fontFamily"><option value="book">Книжный · Georgia</option><option value="sans">Без засечек · Arial</option><option value="hand">Рукописный · Segoe Print</option></select></div>
+      <div class="group"><label for="fontSize">Размер текста</label><div class="range-row"><input id="fontSize" type="range" min="20" max="70" step="1" value="38"><output id="fontSizeValue">38</output></div></div>
+      <div class="group"><label>Выравнивание</label><div class="aligns" id="aligns"><button type="button" data-align="left" aria-label="По левому краю">☷</button><button type="button" data-align="center" aria-label="По центру">≡</button><button type="button" data-align="right" aria-label="По правому краю">☷</button></div></div>
+      <div class="status"><span class="status-dot"></span><span id="saveStatus">Сохранено автоматически в этом браузере</span></div>
+    </aside>
+    <div class="right"><div class="workspace"><div class="sheet-wrap" id="sheetWrap"><canvas id="sheet" width="2480" height="3508" aria-label="Предпросмотр листа A4"></canvas></div></div><div class="hint">Нажмите на открытку, чтобы изменить её текст. При печати выберите масштаб 100%.</div></div>
+  </main>
+</div>
+<script>
+(() => {
+  'use strict';
+  const W=2480,H=3508,refW=1190,refH=1684;
+  const xs=[[40,585],[605,1150]],ys=[[184,499],[518,832],[852,1167],[1186,1500]];
+  const names=['fir_pinecones','bells_ribbon','gifts','ornaments','mittens','gingerbread','winter_house','candles_stars'];
+  const rects=ys.flatMap(y=>xs.map(x=>({x:Math.round(x[0]*W/refW),y:Math.round(y[0]*H/refH),w:Math.round(x[1]*W/refW)-Math.round(x[0]*W/refW),h:Math.round(y[1]*H/refH)-Math.round(y[0]*H/refH),left:x[0]/refW*100,top:y[0]/refH*100,width:(x[1]-x[0])/refW*100,height:(y[1]-y[0])/refH*100})));
+  const storageKey='new-year-cards-v1';
+  const fonts={book:'Georgia, "Times New Roman", serif',sans:'Arial, Helvetica, sans-serif',hand:'"Segoe Print", "Comic Sans MS", cursive'};
+  let cards=Array.from({length:8},()=>({text:'',size:38,align:'center',font:'book'}));
+  try {const saved=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(saved)&&saved.length===8)cards=saved.map(x=>({text:String(x.text||''),size:Math.min(70,Math.max(20,Number(x.size)||38)),align:['left','center','right'].includes(x.align)?x.align:'center',font:Object.hasOwn(fonts,x.font)?x.font:'book'}));} catch(e) {document.getElementById('saveStatus').textContent='Автосохранение недоступно в этом браузере';}
+  let selected=0;const images=[];
+  const canvas=document.getElementById('sheet'),ctx=canvas.getContext('2d');
+  const textBox=document.getElementById('cardText'),fontSelect=document.getElementById('fontFamily'),range=document.getElementById('fontSize'),rangeValue=document.getElementById('fontSizeValue');
+  const sheetWrap=document.getElementById('sheetWrap'),alignHost=document.getElementById('aligns');
+  function persist(){try{localStorage.setItem(storageKey,JSON.stringify(cards));document.getElementById('saveStatus').textContent='Сохранено автоматически в этом браузере';}catch(e){document.getElementById('saveStatus').textContent='Автосохранение недоступно в этом браузере';}}
+  function splitLine(context,line,maxWidth){
+    const parts=(line.replace(/\t/g,'    ').match(/ +|[^ ]+/g)||['']);
+    const lines=[];let current='';
+    for(const part of parts){const test=current+part;if(context.measureText(test).width>maxWidth&&current){lines.push(current);current=part;}else current=test;}
+    lines.push(current);return lines;
+  }
+  const quietAreas=[
+    [.27,.25,.53,.50], [.12,.56,.76,.32],
+    [.36,.17,.55,.57], [.09,.18,.51,.60],
+    [.37,.16,.53,.59], [.08,.17,.53,.56],
+    [.39,.16,.52,.57], [.08,.17,.51,.55]
+  ];
+  function drawText(context,i){const card=cards[i],r=rects[i];if(!card.text.trim())return;
+    const q=quietAreas[i],area={x:r.x+r.w*q[0],y:r.y+r.h*q[1],w:r.w*q[2],h:r.h*q[3]};
+    let size=card.size*W/refW,lines=[];
+    for(;size>=25;size-=1){context.font=`${size}px ${fonts[card.font]}`;lines=card.text.replace(/\r/g,'').split('\n').flatMap(line=>splitLine(context,line,area.w));if(lines.length*size*1.25<=area.h&&lines.every(line=>context.measureText(line).width<=area.w))break;}
+    context.fillStyle='#21180f';context.textBaseline='middle';context.textAlign=card.align;
+    const x=card.align==='left'?area.x:card.align==='right'?area.x+area.w:area.x+area.w/2;
+    const lineH=size*1.25,start=area.y+area.h/2-(lines.length-1)*lineH/2;
+    lines.forEach((line,n)=>context.fillText(line,x,start+n*lineH,area.w));
+  }
+  function render(context,background){context.clearRect(0,0,W,H);if(background){context.fillStyle='#fff';context.fillRect(0,0,W,H);}images.forEach((img,i)=>{if(img.complete&&img.naturalWidth){const r=rects[i];context.drawImage(img,r.x,r.y,r.w,r.h);}drawText(context,i);});}
+  function refresh(){render(ctx,false)}
+  function select(i){selected=i;textBox.value=cards[i].text;fontSelect.value=cards[i].font;range.value=cards[i].size;rangeValue.value=cards[i].size;document.querySelectorAll('.hit').forEach(el=>{const on=Number(el.dataset.index)===i;el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));});alignHost.querySelectorAll('button').forEach(b=>{const on=b.dataset.align===cards[i].align;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});}
+  for(let i=0;i<8;i++){
+    const h=document.createElement('button');h.type='button';h.className='hit';h.dataset.index=i;h.setAttribute('aria-label',`Редактировать открытку ${i+1}`);const r=rects[i];Object.assign(h.style,{left:r.left+'%',top:r.top+'%',width:r.width+'%',height:r.height+'%'});h.addEventListener('click',()=>select(i));sheetWrap.append(h);
+    const img=new Image();img.src=`images/card_${String(i+1).padStart(2,'0')}_${names[i]}.png`;img.onload=refresh;images.push(img);
+  }
+  textBox.addEventListener('input',()=>{cards[selected].text=textBox.value;persist();refresh()});
+  fontSelect.addEventListener('change',()=>{cards[selected].font=fontSelect.value;persist();refresh()});
+  range.addEventListener('input',()=>{cards[selected].size=Number(range.value);rangeValue.value=range.value;persist();refresh()});
+  alignHost.addEventListener('click',e=>{const b=e.target.closest('button[data-align]');if(!b)return;cards[selected].align=b.dataset.align;persist();select(selected);refresh()});
+  function download(white){
+    try{
+      const out=document.createElement('canvas');out.width=W;out.height=H;
+      render(out.getContext('2d'),white);
+      // Create the file and click its link synchronously, while the button click is active.
+      const a=document.createElement('a');
+      a.href=out.toDataURL('image/png');
+      a.download=white?'otkrytki_A4_belyy_fon.png':'otkrytki_A4_prozrachnyy_fon.png';
+      document.body.append(a);a.click();a.remove();
+    }catch(error){
+      console.error('PNG export failed:',error);
+      alert('Не удалось скачать PNG. Откройте страницу в Chrome или Edge и попробуйте ещё раз.');
+    }
+  }
+  document.getElementById('transparentDownload').addEventListener('click',()=>download(false));document.getElementById('whiteDownload').addEventListener('click',()=>download(true));
+  select(0);refresh();
+})();
+</script>
+</body>
+</html>
